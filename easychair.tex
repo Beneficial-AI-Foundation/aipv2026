@@ -41,54 +41,95 @@
 \section{Introduction}
 %------------------------------------------------------------------------------
 
-The Signal Protocol underpins end-to-end encryption for billions of users
-across WhatsApp, Signal, and many other platforms.  Despite its widespread
-deployment, its cryptographic guarantees have never been verified in
-machine-checked proof against the actual production source code.  Existing
-analyses rely on mathematical models that must be manually related to the
-implementation, leaving a semantic gap that can harbour subtle, high-impact
-vulnerabilities.
+% We present Signal Shot, launched in Paris on April~20, 2026, aiming at closing the .
 
-Signal Shot, launched in Paris on April~20, 2026, closes this gap.  Using
-Lean~4 as the proof assistant and Aeneas for Rust-to-Lean transpilation,
+
+Formally Verifying the correctness of Signal is both valueable and technical challenging.
+Signal is a security messageing application used by more then 70 million people, supporting 
+secret messageing technique, cryptography.
+Verifying its correctness if realted to the users to trust it.
+On the hand, verifying its correctness is also chanllenging as it uses complciated carptograpghic models
+to ensure the security.
+Moreover, program verification is inherently difficult. 
+Also, verifying a compliated and continuely developed program like Singal is challenging, people need to take super care of it
+since the implementation is changing, we need to make the verification is maintainable.
+
+
+
+% however its implementation has never been formally verified.
+% Since convining the correctness of Signal is crucial, its is related
+% The Signal Protocol underpins end-to-end encryption for billions of users
+% across WhatsApp, Signal, and many other platforms.  
+% Its entire cryptographic stack---key exchange, forward secrecy, post-quantum hardening---rests on
+% Curve~25519 arithmetic, whose production Rust implementation is the
+% \texttt{curve25519-dalek} library.  Despite this widespread deployment,
+% Signal's cryptographic guarantees have never been verified in machine-checked
+% proof against the actual source code.  Existing analyses rely on mathematical
+% models that must be manually related to the implementation, leaving a semantic
+% gap that can harbour subtle, high-impact vulnerabilities.
+
+Signal Shot, launched in Paris on April~20, 2026, aiming at closing this gap.
+Using Lean~4 as the proof assistant and Aeneas for Rust-to-Lean transpilation,
 it builds a verifiable bridge between formal mathematical security models
 and Signal's actual production Rust source.  This paper describes the
-verification pipeline, the supporting VeriLib platform, a case study on
-\texttt{curve25519-dalek}, the role of AI assistance, and a staged roadmap
-toward full protocol verification.  Signal Shot is a fully open initiative
-of the Beneficial AI Foundation, bringing together researchers from Aarhus
-University, CISPA, Carnegie Mellon, Cryspen, Stanford, the National
-University of Singapore, and other partner institutions.
+verification pipeline, the supporting VeriLib platform, our first completed
+milestone---formal verification of \texttt{curve25519-dalek} as Signal's
+cryptographic foundation---the role of AI assistance, and a staged roadmap
+toward full protocol verification.  
+% Signal Shot is a fully open initiative
+% of the Beneficial AI Foundation, bringing together researchers from Aarhus
+% University, CISPA, Carnegie Mellon, Cryspen, Stanford, the National
+% University of Singapore, and other partner institutions.
 
 %------------------------------------------------------------------------------
 \section{Technical Approach}
 %------------------------------------------------------------------------------
+The verification efforts contains two parts, protocol coreectness and function correcntess.
+Protocol-level denotes verifying the correcntess of the croptograhic algorithms used in Singal,
+suck as CAK ...
+Function correctess including the Rust code performs what software developers want to do, like
+no othr people can access the message between two people.
 
-The verification pipeline has three stages:
-(1)~human experts write formal mathematical models in Lean~4 capturing
-intended security properties;
-(2)~the project proves that these specifications entail the desired
-properties (IND-CPA, authentication, forward secrecy) within Lean's
-type-theoretic kernel;
-(3)~the Aeneas tool transpiles the production Rust source into a pure
+To prove the protoal correctness, we need to define mathematical objects in  crypto papers in Lean foundation,
+and then prove such math theorems indeed hold.
+
+To prove function correctness, we need to 
+The techinical verification pipeline has three stages:
+(1) the Aeneas tool transpiles the production Rust source into a pure
 Lean~4 representation, and the transpiled code is proved to satisfy
 the stage-1 specifications, closing the spec-to-code gap.
+It defines Rust operations in its Lean model. 
+(2) Formalizers need to defined function specification for the Lean functions generated by Aeneas. 
+(3) Finally, formalizers need to prove the correctess of the function specifications.
+Since Lean code is semanticly equalivant to the original Rust code, if we prove the Lean code satisfy the specifications.
+the oriignal Lean code should also satisfy the specification.
 
-\paragraph{Case study: \texttt{curve25519-dalek}.}
-The first concrete demonstration covers the Rust library implementing
-Curve~25519 arithmetic: approximately 35{,}000 lines of code and 288
-functions, spanning finite-field and scalar arithmetic, elliptic-curve
-group operations, and protocol-level building blocks.  Formal analysis
-found zero defects per thousand lines of code.
-Two parallel teams verified the library:
-\emph{Team~Verus} annotated the Rust source with compile-time
-specifications using the Verus verifier, while
-\emph{Team~Lean~4} extracted the Rust semantics via Aeneas and
-built implementation-level proofs on the extracted representation.
-Key challenges included the mathematical complexity of
-elliptic-curve arithmetic, large intermediate proof states, and
-proof instability across Lean versions---each driving targeted
-improvements in Aeneas and Lean's tactic framework.
+% (1)~human experts write formal mathematical models in Lean~4 capturing
+% intended security properties;
+% (2)~the project proves that these specifications entail the desired
+% properties (IND-CPA, authentication, forward secrecy) within Lean's
+% type-theoretic kernel;
+% (3)~the Aeneas tool transpiles the production Rust source into a pure
+% Lean~4 representation, and the transpiled code is proved to satisfy
+% the stage-1 specifications, closing the spec-to-code gap.
+
+% \paragraph{Stage~1A --- \texttt{curve25519-dalek}: Signal's cryptographic foundation.}
+% Because every higher-level Signal component (X3DH, PQXDH, Double Ratchet)
+% depends on the elliptic-curve operations in \texttt{curve25519-dalek},
+% verifying this library is the prerequisite for any end-to-end protocol
+% proof.  The library spans approximately 35{,}000 lines of code and 288
+% functions---finite-field and scalar arithmetic, elliptic-curve group
+% operations, and protocol-level building blocks---and formal analysis
+% found zero defects per thousand lines of code.
+% Two parallel teams verified the library:
+% \emph{Team~Verus} annotated the Rust source with compile-time
+% specifications using the Verus verifier, while
+% \emph{Team~Lean~4} extracted the Rust semantics via Aeneas and
+% built implementation-level proofs on the extracted representation.
+% Key challenges included the mathematical complexity of
+% elliptic-curve arithmetic, large intermediate proof states, and
+% proof instability across Lean versions---each driving targeted
+% improvements in Aeneas and Lean's tactic framework.
 
 %------------------------------------------------------------------------------
 \section{The VeriLib Platform}
@@ -107,8 +148,15 @@ interoperability across tools; the VeriLibToolkit exposes it to
 third-party integrations, including the AI-assisted skills described
 below.
 
+\section{Existing success}
+We have already verified the correcntess of dalek curve using Lean and Aeneas, which demonstrating our profeciency in program verification.
+The curve25519-dalek library provides a Rust implementation of Curve25519 group operations, which underlie cryptographic protocols used in systems such as Signal, Tor, and TLS. 
+Our verification effort spans a Rust crate consisting of 288 functions, covering the core cryptographic primitives and algorithms that make up the library. We have verified the entire cryptographic stack, from low-level arithmetic to higher-level protocol operations.
+Formally verifying such a system is challenging because it requires connecting machine-level Rust implementations with deep algebraic properties of elliptic curves and finite fields, while also accounting for optimized representations and multiple coordinate systems used throughout the codebase. To our knowledge, this is the first end-to-end formal verification of an elliptic-curve cryptographic library at this scale, spanning both implementation-level correctness and the underlying mathematical guarantees.
+
+
 %------------------------------------------------------------------------------
-\section{AI-Assisted Formal Verification}
+\section{AI-Assisted Formal Verification and Benchmarking}
 %------------------------------------------------------------------------------
 
 Signal Shot adopts a principled division of labour.  \emph{Human
@@ -123,30 +171,32 @@ Experience since December~2025 shows measurable quality improvements
 in AI-generated draft specifications and proof scaffolding, reducing
 median proof-closure time from hours to minutes.
 
+We have also  built a benchmark based on the Lean code written by us to help people to evaluate their state-of-the-art AI models in the bench,
+
 %------------------------------------------------------------------------------
 \section{Roadmap and Call to Action}
 %------------------------------------------------------------------------------
 
 The project advances in five stages:
-\textbf{1A}~cryptographic infrastructure (\texttt{curve25519-dalek});
-\textbf{1B}~post-quantum hybrid key exchange (PQXDH);
-\textbf{2}~Double Ratchet Algorithm;
-\textbf{3A}~SPQR\,/\,Triple Ratchet for post-quantum security;
-\textbf{3B}~full functional correctness, anonymous credentials, session
-management, and protocol composition.
+Stage 1A - Verifying Protocols Abstract protocol and attacker models; Security properties PQXDH, DoubleRatchet, SPQR, CKA, Crypto, Credentials
+Stage 1B - Verifying Functions  Aeneas translation; Verifying shovel-ready functions libsignal-core, libsignal-protocol, signal-crypto, spqr
+Stage 2 - Bridging Protocols and Functions
+Stage 3A - Session Management
+Stage 3B - Protocol Composition
 
 Signal Shot welcomes contributions at every level: cryptographers to
 review specifications, protocol designers to formalise session
 management, Lean developers to close proof obligations, Rust engineers
 to extend Aeneas coverage, and formal-methods researchers to tackle
-compositional proofs.  Repository, task board, and contribution guide:
-\url{https://beneficialaifoundation.org/signal-shot}.
+compositional proofs.  
+% Repository, task board, and contribution guide:
+% \url{https://beneficialaifoundation.org/signal-shot}.
 
-\smallskip\noindent\textbf{Make it so.}
+% \smallskip\noindent\textbf{Make it so.}
 
-\subsubsection*{Acknowledgements}
-We thank contributors from Aarhus University, CISPA, Carnegie Mellon,
-Cryspen, Stanford, NUS, Informal Systems, and the Lean~4 and Aeneas
-teams.  Supported by the Beneficial AI Foundation.
+% \subsubsection*{Acknowledgements}
+% We thank contributors from Aarhus University, CISPA, Carnegie Mellon,
+% Cryspen, Stanford, NUS, Informal Systems, and the Lean~4 and Aeneas
+% teams.  Supported by the Beneficial AI Foundation.
 
 \end{document}
