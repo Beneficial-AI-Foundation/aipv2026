@@ -1,0 +1,34 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.hd
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.synctex(busy)
+*.nav
+*.snm
+*.vrb
+*.idx
+*.ind
+*.ilg
+*.lof
+*.lot
+*.lol
+*.glg
+*.glo
+*.gls
+*.acn
+*.acr
+*.alg
+*.xdy
+*.bcf
+*.run.xml
+*.pdf
+# Output PDF (keep source PDFs like figures, remove compiled output)
+easychair.pdf
+debug.pdf

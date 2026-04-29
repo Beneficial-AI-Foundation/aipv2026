@@ -1,0 +1,152 @@
+% easychair.tex,v 3.5 2017/03/15
+
+\documentclass{easychair}
+
+\usepackage{hyperref}
+
+%% Front Matter
+
+\title{Signal Shot: Formal Verification of Signal Protocol\\
+       Cryptography at Scale}
+
+\titlerunning{Signal Shot}
+
+\author{
+  Rolfe Schmidt\inst{1}
+\and
+  Leo de Moura\inst{2}
+\and
+  Max Tegmark\inst{3}
+\and
+  Christiano Braga\inst{4}
+\and
+  Jure Kukovec\inst{5}
+}
+
+\authorrunning{Schmidt, de Moura, Tegmark et al.}
+
+\institute{
+  Signal Foundation, USA \and
+  Microsoft Research, USA \and
+  MIT, Cambridge, USA \and
+  Universidade Federal Fluminense, Brazil \and
+  Informal Systems, Austria
+}
+
+\begin{document}
+
+\maketitle
+
+%------------------------------------------------------------------------------
+\section{Introduction}
+%------------------------------------------------------------------------------
+
+The Signal Protocol underpins end-to-end encryption for billions of users
+across WhatsApp, Signal, and many other platforms.  Despite its widespread
+deployment, its cryptographic guarantees have never been verified in
+machine-checked proof against the actual production source code.  Existing
+analyses rely on mathematical models that must be manually related to the
+implementation, leaving a semantic gap that can harbour subtle, high-impact
+vulnerabilities.
+
+Signal Shot, launched in Paris on April~20, 2026, closes this gap.  Using
+Lean~4 as the proof assistant and Aeneas for Rust-to-Lean transpilation,
+it builds a verifiable bridge between formal mathematical security models
+and Signal's actual production Rust source.  This paper describes the
+verification pipeline, the supporting VeriLib platform, a case study on
+\texttt{curve25519-dalek}, the role of AI assistance, and a staged roadmap
+toward full protocol verification.  Signal Shot is a fully open initiative
+of the Beneficial AI Foundation, bringing together researchers from Aarhus
+University, CISPA, Carnegie Mellon, Cryspen, Stanford, the National
+University of Singapore, and other partner institutions.
+
+%------------------------------------------------------------------------------
+\section{Technical Approach}
+%------------------------------------------------------------------------------
+
+The verification pipeline has three stages:
+(1)~human experts write formal mathematical models in Lean~4 capturing
+intended security properties;
+(2)~the project proves that these specifications entail the desired
+properties (IND-CPA, authentication, forward secrecy) within Lean's
+type-theoretic kernel;
+(3)~the Aeneas tool transpiles the production Rust source into a pure
+Lean~4 representation, and the transpiled code is proved to satisfy
+the stage-1 specifications, closing the spec-to-code gap.
+
+\paragraph{Case study: \texttt{curve25519-dalek}.}
+The first concrete demonstration covers the Rust library implementing
+Curve~25519 arithmetic: approximately 35{,}000 lines of code and 288
+functions, spanning finite-field and scalar arithmetic, elliptic-curve
+group operations, and protocol-level building blocks.  Formal analysis
+found zero defects per thousand lines of code.
+Two parallel teams verified the library:
+\emph{Team~Verus} annotated the Rust source with compile-time
+specifications using the Verus verifier, while
+\emph{Team~Lean~4} extracted the Rust semantics via Aeneas and
+built implementation-level proofs on the extracted representation.
+Key challenges included the mathematical complexity of
+elliptic-curve arithmetic, large intermediate proof states, and
+proof instability across Lean versions---each driving targeted
+improvements in Aeneas and Lean's tactic framework.
+
+%------------------------------------------------------------------------------
+\section{The VeriLib Platform}
+%------------------------------------------------------------------------------
+
+Signal Shot is developed on VeriLib, an open platform for large-scale
+verification.  \emph{Outlines} (Verso-Blueprint) turn the mathematical
+narrative into hyperlinked documentation synchronized with the Lean
+source.  \emph{Analysis} provides automated dependency visualisation
+showing the current proof frontier.  \emph{Tasks} link proof obligations
+to contributors and review records for distributed coordination.
+\emph{Certification} issues cryptographically signed, on-chain
+certificates recording the Lean commit hash and verified claim upon
+milestone completion.  A unified \emph{Probe} JSON schema ensures
+interoperability across tools; the VeriLibToolkit exposes it to
+third-party integrations, including the AI-assisted skills described
+below.
+
+%------------------------------------------------------------------------------
+\section{AI-Assisted Formal Verification}
+%------------------------------------------------------------------------------
+
+Signal Shot adopts a principled division of labour.  \emph{Human
+experts} own the irreplaceable contributions: defining mathematical
+structure, choosing abstractions, spotting subtle invariants, and
+reviewing all proofs before certification.  \emph{AI} (Claude Code
+with VeriLib skills) handles high-volume routine work: auto-formalising
+informal claims into Lean syntax, expanding proof scaffolding from
+human-supplied outlines, translating theorems across abstraction layers,
+and grinding through field normalisation and case splits.
+Experience since December~2025 shows measurable quality improvements
+in AI-generated draft specifications and proof scaffolding, reducing
+median proof-closure time from hours to minutes.
+
+%------------------------------------------------------------------------------
+\section{Roadmap and Call to Action}
+%------------------------------------------------------------------------------
+
+The project advances in five stages:
+\textbf{1A}~cryptographic infrastructure (\texttt{curve25519-dalek});
+\textbf{1B}~post-quantum hybrid key exchange (PQXDH);
+\textbf{2}~Double Ratchet Algorithm;
+\textbf{3A}~SPQR\,/\,Triple Ratchet for post-quantum security;
+\textbf{3B}~full functional correctness, anonymous credentials, session
+management, and protocol composition.
+
+Signal Shot welcomes contributions at every level: cryptographers to
+review specifications, protocol designers to formalise session
+management, Lean developers to close proof obligations, Rust engineers
+to extend Aeneas coverage, and formal-methods researchers to tackle
+compositional proofs.  Repository, task board, and contribution guide:
+\url{https://beneficialaifoundation.org/signal-shot}.
+
+\smallskip\noindent\textbf{Make it so.}
+
+\subsubsection*{Acknowledgements}
+We thank contributors from Aarhus University, CISPA, Carnegie Mellon,
+Cryspen, Stanford, NUS, Informal Systems, and the Lean~4 and Aeneas
+teams.  Supported by the Beneficial AI Foundation.
+
+\end{document}
