@@ -32,8 +32,6 @@
 The Signal Protocol underpins end-to-end encryption for over 70~million users.
 Its cryptographic stack---key exchange, forward secrecy, post-quantum
 hardening
-% ---depends on elliptic-curve arithmetic in the
-% \texttt{curve25519-dalek} Rust library, 
 yet has never been formally verified against the actual production source. 
 Existing analyses rely on mathematical
 models that must be manually related to the implementation, leaving a semantic
@@ -42,106 +40,117 @@ users unconditional assurance, but verifying a large, actively developed Rust
 codebase demands both mathematical depth and a maintainable verification
 process.
 
-Signal Shot, launched in Paris on April 20, 2026, aiming at addressing these challenges.
-Using Lean as the proof assistant and Aeneas for Rust-to-Lean transpilation,
-it constructs a verifiable bridge between formal security models and Signal's
-production Rust source.  This paper describes the verification pipeline, the
-VeriLib platform, our first completed milestone---formal verification of
-\texttt{curve25519-dalek}---the role of AI assistance, and the project
-roadmap.
+Signal Shot, launched in Paris on April 20, 2026, aims to address these challenges.
+It leverages Lean as the proof assistant and Aeneas for Rust-to-Lean transpilation
+to establish a verifiable connection between formal security models and Signal's
+production Rust codebase. This paper presents the design and implementation of the
+verification pipeline, introduces the VeriLib platform for facilitating formal
+verification, and reports on previous results, including the formal verification of
+\texttt{curve25519-dalek}. We also discuss the role of AI-assisted techniques and
+outline directions for future work.
 
-%------------------------------------------------------------------------------
 \section{Technical Approach}
-%------------------------------------------------------------------------------
 
-The verification effort comprises two complementary tracks:
+The verification effort is organized along two complementary tracks:
 \emph{protocol correctness} and \emph{function correctness}.
 
 \paragraph{Protocol correctness.}
-We encode Signal's cryptographic protocols (X3DH, PQXDH, Double Ratchet, CKA)
-as mathematical objects in Lean~4 and prove that the required security
-properties---IND-CPA, authentication, forward secrecy---hold within Lean's
+Signal's core cryptographic protocols (X3DH, PQXDH, Double Ratchet, and CKA)
+are formalized in Lean by encoding their specifications from the literature
+as mathematical objects. Within this formalization, standard security
+properties, including IND-CPA security, authentication, and forward secrecy,
+are established, with all proofs mechanically checked by Lean's
 type-theoretic kernel.
 
 \paragraph{Function correctness.}
-We verify that Signal's Rust code faithfully realises those specifications.
-The pipeline proceeds in three stages:
-(1)~Aeneas transpiles the production Rust source into a semantically equivalent
-pure Lean~4 representation;
-(2)~formalizers write Lean specifications for the extracted functions; and
-(3)~formalizers prove that the extracted code satisfies those specifications.
-Because Aeneas preserves Rust semantics, the Lean-level proofs transfer
-directly to the original Rust code.
+We verify that Signal's Rust implementations correctly realize the formal
+specifications. The verification pipeline proceeds in three stages.
+First, Aeneas transpiles the production Rust source into a semantically
+equivalent representation in Lean. Second, formal specifications are
+defined for the extracted functions. Third, the extracted functions are
+proven to satisfy these specifications within Lean. Assuming that Aeneas
+preserves Rust semantics, these proofs transfer to the original Rust code.
 
 %------------------------------------------------------------------------------
 \section{The VeriLib Platform}
 %------------------------------------------------------------------------------
 
-Signal Shot is developed on VeriLib, an open platform for large-scale
-verification with four integrated components.
-\emph{Outlines} (Verso-Blueprint) produce hyperlinked documentation
-synchronised with the Lean source.
-\emph{Analysis} visualises the proof frontier via automated dependency
-graphs.
-\emph{Tasks} link proof obligations to contributors for distributed
-coordination.
-\emph{Certification} issues cryptographically signed, on-chain certificates
-upon milestone completion.
-A unified \emph{Probe} JSON schema exposes all components to third-party
-integrations, including the AI skills described below.
+Signal Shot is developed on VeriLib, an open platform designed for
+large-scale formal verification. The platform comprises four integrated
+components. \emph{Outlines} (Verso-Blueprint) generate hyperlinked
+documentation synchronized with the Lean source. \emph{Analysis}
+provides automated dependency graphs that visualize the evolving proof
+frontier. \emph{Tasks} associate proof obligations with contributors,
+supporting distributed coordination. \emph{Certification} produces
+cryptographically signed, on-chain certificates upon the completion of
+verification milestones. A unified \emph{Probe} JSON schema exposes all
+components to third-party integrations, including the AI-based tooling
+described below.
 
 %------------------------------------------------------------------------------
 \section{Completed Milestone: \texttt{curve25519-dalek}}
 %------------------------------------------------------------------------------
 
-We have completed formal verification of \texttt{curve25519-dalek}, Signal's
-cryptographic foundation.  The library spans 288~functions and approximately
-35{,}000 lines of Rust implementing Curve25519 operations used by Signal, Tor,
-and TLS.  To our knowledge, this is the first end-to-end formal verification of
-an elliptic-curve cryptographic library at this scale, with zero defects per
-thousand lines of code found.
+We report the formal verification of \texttt{curve25519-dalek}, a core
+cryptographic library underlying Signal. The library comprises 288
+functions and approximately 35{,}000 lines of Rust code implementing
+Curve25519 operations used in systems such as Signal, Tor, and TLS.
+To the best of our knowledge, this constitutes the first end-to-end
+formal verification of an elliptic-curve cryptographic library at
+this scale.
 
-\emph{Team~Verus} annotated the Rust source with compile-time specifications;
-\emph{Team~Lean~4} extracted Rust semantics via Aeneas and proved the
-extracted Lean representation correct.  Together they covered the full stack:
-finite-field and scalar arithmetic, elliptic-curve group operations, encoding
-layers, and protocol-level building blocks.  Key challenges---large
-Aeneas-generated proof states, SMT instability, and deep elliptic-curve
-mathematics---drove improvements to both Aeneas and Lean's tactic framework.
+The verification effort was carried out by two complementary teams.
+\emph{Team Verus} annotated the Rust source with compile-time
+specifications, while \emph{Team Lean~4} used Aeneas to extract a
+semantically equivalent Lean representation and established its
+correctness. Together, these efforts cover the full stack, including
+finite-field and scalar arithmetic, elliptic-curve group operations,
+encoding layers, and protocol-level primitives. The process exposed
+several technical challenges, including large proof states generated
+by Aeneas, instability in SMT solving, and the complexity of
+elliptic-curve reasoning, motivating improvements to both Aeneas and
+Lean's tactic infrastructure.
 
 %------------------------------------------------------------------------------
 \section{AI-Assisted Formal Verification and Benchmarking}
 %------------------------------------------------------------------------------
 
-Signal Shot adopts a principled division of labour.  \emph{Human experts}
-own irreplaceable contributions: defining mathematical structure, choosing
-abstractions, spotting subtle invariants, and reviewing all proofs.
-\emph{AI} (Claude Code with VeriLib skills) handles high-volume routine
-work: auto-formalising claims into Lean syntax, expanding proof scaffolding,
-translating theorems across abstraction layers, and grinding through field
-normalisation.  Since December~2025, AI-generated draft specifications have
-improved measurably, reducing median proof-closure time from hours to minutes.
+Signal Shot adopts a structured division of labor between human experts
+and automated tools. Human experts are responsible for defining
+mathematical structures, selecting appropriate abstractions, identifying
+critical invariants, and validating all proofs. AI-based tooling (Claude
+Code with VeriLib integrations) is employed to support high-volume
+routine tasks, including the generation of draft specifications in Lean,
+the construction of proof scaffolding, the translation of statements
+across abstraction layers, and algebraic normalization.
 
-We have also constructed a benchmark derived from our verified Lean codebase,
-providing ground-truth specifications and proofs for real-world cryptographic
-functions.  This enables systematic evaluation of AI models on the full
-verification pipeline, from specification generation to proof completion.
+Since December~2025, the quality of AI-generated specifications has
+improved substantially, leading to a significant reduction in proof
+development time in practice.
+
+In addition, we construct a benchmark derived from the verified Lean
+codebase, providing ground-truth specifications and proofs for
+real-world cryptographic functions. This benchmark enables systematic
+evaluation of AI models across the full verification pipeline, from
+specification synthesis to proof completion.
 
 %------------------------------------------------------------------------------
 \section{Roadmap and Call to Action}
 %------------------------------------------------------------------------------
 
-The project advances in five stages.
-\textbf{1A:}~Protocol models and security properties for PQXDH, Double
-Ratchet, SPQR, and CKA.
-\textbf{1B:}~Function correctness proofs for the Signal Rust crates.
-\textbf{2:}~Bridge connecting protocol guarantees to function-level proofs.
-\textbf{3A:}~Session management verification.
-\textbf{3B:}~Compositional proofs spanning the full stack.
+The project proceeds in five stages:
+\textbf{1A:} formalization of protocol models and security properties
+for PQXDH, Double Ratchet, SPQR, and CKA;
+\textbf{1B:} function-level correctness proofs for the Signal Rust
+crates;
+\textbf{2:} construction of a bridge connecting protocol-level
+guarantees to function-level correctness results;
+\textbf{3A:} verification of session management; and
+\textbf{3B:} compositional reasoning across the full system stack.
 
-Signal Shot welcomes contributions at every level: cryptographers, Lean
-developers, Rust engineers, and formal-methods researchers.
-The full task board and contribution guide are available at the project
-repository.
+We welcome contributions from researchers and practitioners across
+cryptography, formal methods, and systems, including Lean developers
+and Rust engineers. Further details, including the task board and
+contribution guidelines, are available in the project repository.
 
 \end{document}
