@@ -30,15 +30,10 @@
 %------------------------------------------------------------------------------
 
 The Signal Application underpins end-to-end encryption message sharing for over 70 million users.
-Its cryptographic stack---key exchange, forward secrecy, post-quantum hardening may contain subtle bugs, which may leak the users' information.
-% yet has never been formally verified against the actual production source. 
-% Existing analyses rely on mathematical models that must be manually related to the implementation, leaving a semantic
-% gap that can harbour subtle vulnerabilities.
-Formal verification of Signal's croptography is helpful to guarantees the correctness of Signal,
+Its cryptographic stack may contain subtle bugs, which can leak the users' information.
+Formal verification of Signal's croptography is helpful to guarantees the correctness of Signal beyond finite test cases,
 giving users unconditional assurance.
-\textbf{full signal?}
-However, verifying a large, actively developed croptography Rust
-codebase demands both mathematical depth and a maintainable verification
+However, verifying a large, actively developed croptography Rust codebase demands both mathematical depth and a maintainable verification
 process.
 
 Signal Shot, launched in Paris on April 20, 2026, aims to address these challenges.
@@ -48,7 +43,7 @@ production Rust codebase. This paper presents the design and implementation of t
 verification pipeline, 
 % introduces the VeriLib platform for facilitating formal verification, 
 and reports on previous results, including the formal verification of
-\texttt{curve25519-dalek}. We also discuss the role of AI-assisted techniques and
+\texttt{curve25519-dalek} library. We also discuss the role of AI-assisted techniques and
 outline directions for future work.
 
 \section{Technical Approach}
@@ -143,17 +138,10 @@ specification synthesis to proof completion.
 %------------------------------------------------------------------------------
 \section{Conclusion and Future Work}
 %------------------------------------------------------------------------------
-We have verified dalek curve, an algorithm used in a substantial number projects.
+We have formally verified the curve25519-dalek library, which implements Curve25519 group operations widely used across numerous projects.
+We have also launched the Signal Shot project to verify Signal's cryptographic protocols.
 
-The project proceeds in five stages:
-\textbf{1A:} formalization of protocol models and security properties
-for PQXDH, Double Ratchet, SPQR, and CKA;
-\textbf{1B:} function-level correctness proofs for the Signal Rust
-crates;
-\textbf{2:} construction of a bridge connecting protocol-level
-guarantees to function-level correctness results;
-\textbf{3A:} verification of session management; and
-\textbf{3B:} compositional reasoning across the full system stack.
+Looking ahead, we first aim to establish the correctness of individual protocols and their underlying functions. We will then bridge these layers by connecting protocol-level verification with function-level correctness. Finally, we plan to verify the correctness of protocol composition.
 
 % We welcome contributions from researchers and practitioners across
 % cryptography, formal methods, and systems, including Lean developers
