@@ -29,14 +29,14 @@
 \section{Introduction}
 %------------------------------------------------------------------------------
 
-The Signal Application underpins end-to-end encryption message sharing for over 70 million users.
+The Signal application underpins end-to-end encryption message sharing for over 70 million users.
 Its cryptographic stack may contain subtle bugs, which can leak the users' information.
 Formal verification of Signal's cryptography is helpful to guarantees the correctness of Signal beyond finite test cases,
 giving users unconditional assurance.
 However, verifying a large and actively evolving Rust cryptographic codebase is highly challenging.
-First, the underlying mathematics of cryptography is complex and requires significant expertise to formalize.
-Second, formal verification is inherently labor-intensive.
-Finally, ensuring the long-term maintainability of the codebase also demands that the corresponding verification artifacts remain modular and maintainable.
+The underlying mathematics of cryptography is complex and requires significant expertise to formalize.
+Moreover, formal verification is inherently labor-intensive.
+In addition, ensuring the long-term maintainability of the codebase requires that the corresponding verification artifacts remain modular and maintainable.
 
 We determine to start the project Signal Shot to address these challenges and employs AI to discovers an efficient infrastructure for program verification.
 It leverages Lean~\cite{de2015lean} as the proof assistant and the Rust-to-Lean transpiler Aeneas~\cite{ho2022aeneas} to establish a verifiable connection between formal security models and Signal's production codebase. 
@@ -45,12 +45,12 @@ Given the rapid progress of AI across multiple domains, we also investigate how 
 % This paper presents the design and implementation of the
 % verification pipeline,  and reports on previous results, including the formal verification of \texttt{curve25519-dalek} library. We also discuss the role of AI-assisted techniques and outline directions for future work.
 
-/paragraph{Contributions.} Frist, We have completed a large-scale formal verification of the \texttt{curve25519-dalek} library, a widely deployed Rust implementation of Curve25519 operations.
-Second, we have developed formal verification specifications
-coding agents and construct a benchmark with ground-truth specifications and proofs for evaluating AI models on real-world program verification tasks.
-Finally, we explain the ongoing effort in Signal Shot to bridge protocol-level security proofs with function-level correctness in a unified Lean-based verification pipeline.
+\paragraph{Contributions.}
+Frist, we explain the ongoing effort in Signal Shot to bridge protocol-level security proofs with function-level correctness in a unified Lean-based verification pipeline.
+Second, we have completed a large-scale formal verification of the \texttt{curve25519-dalek} library, a widely deployed Rust implementation of Curve25519 operations.
+Finally, we have developed specialized coding agents for formal verification and have constructed a benchmark with ground-truth specifications and proofs for evaluating AI models on real-world program verification tasks.
 
-\section{Technical Approach}
+\section{Technical Approach of Signal Shot}
 
 The verification effort is organized along two complementary tracks:
 \emph{protocol correctness} and \emph{function correctness}.
@@ -71,7 +71,7 @@ Assuming that Aeneas preserves Rust semantics, these proofs transfer to the orig
 
 
 %------------------------------------------------------------------------------
-\section{Completed Milestone}
+\section{Completed Verification of curve25519-dalek}
 %------------------------------------------------------------------------------
 
 We report the formal verification of curve25519-dalek, a core cryptographic library written in Rust that 
