@@ -6,13 +6,12 @@
 
 %% Front Matter
 
-\title{Signal Shot: Formal Verification of Signal Protocol\\
-       Cryptography at Scale}
+\title{Signal Shot: End-to-End Formal Verification of Signal's Cryptographic Stack}
 
 \titlerunning{Signal Shot}
 
 \author{
-  Liao Zhang\inst{1}
+  Liao Zhang
 }
 
 \authorrunning{Liao}
@@ -38,7 +37,7 @@ The underlying mathematics of cryptography is complex and requires significant e
 Moreover, formal verification is inherently labor-intensive.
 In addition, ensuring the long-term maintainability of the codebase requires that the corresponding verification artifacts remain modular and maintainable.
 
-We determine to start the project Signal Shot to address these challenges and employs AI to discovers an efficient infrastructure for program verification.
+We determine to start the project Signal Shot to address these challenges and employ AI to discover an efficient infrastructure for program verification.
 It leverages Lean~\cite{de2015lean} as the proof assistant and the Rust-to-Lean transpiler Aeneas~\cite{ho2022aeneas} to establish a verifiable connection between formal security models and Signal's production codebase. 
 Given the rapid progress of AI across multiple domains, we also investigate how to effectively integrate AI into real-world formal verification workflows.
 
@@ -46,7 +45,7 @@ Given the rapid progress of AI across multiple domains, we also investigate how 
 % verification pipeline,  and reports on previous results, including the formal verification of \texttt{curve25519-dalek} library. We also discuss the role of AI-assisted techniques and outline directions for future work.
 
 \paragraph{Contributions.}
-Frist, we explain the ongoing effort in Signal Shot to bridge protocol-level security proofs with function-level correctness in a unified Lean-based verification pipeline.
+First, we present the ongoing effort of Signal Shot that unifies protocol-level security reasoning with function-level correctness in a Lean-based framework.
 Second, we have completed a large-scale formal verification of the \texttt{curve25519-dalek} library, a widely deployed Rust implementation of Curve25519 operations.
 Finally, we have developed specialized coding agents for formal verification and have constructed a benchmark with ground-truth specifications and proofs for evaluating AI models on real-world program verification tasks.
 
@@ -57,15 +56,15 @@ The verification effort is organized along two complementary tracks:
 
 \paragraph{Protocol correctness.}
 Cryptographic protocols are designed to ensure the confidentiality and integrity of message exchange, typically relying on public-key and private-key mechanisms to prevent adversarial access to communicated data.
-We need to formailze Signal's core cryptographic protocols (X3DH~\cite{marlinspike2016x3dh}, PQXDH~\cite{kret2023pqxdh}, the Double Ratchet~\cite{alwen2019double}, and CKA~\cite{alwen2020continuous}) in Lean by encoding their natural language descriptions from the literature as formal mathematical objects. Within this framework, standard security properties of these protocols are rigorously established, with all proofs mechanically verified by Lean's type-theoretic kernel.
+We need to formalize Signal's core cryptographic protocols (X3DH~\cite{marlinspike2016x3dh}, PQXDH~\cite{kret2023pqxdh}, the Double Ratchet~\cite{alwen2019double}, and CKA~\cite{alwen2020continuous}) in Lean by encoding their natural language descriptions from the literature as formal mathematical objects. Within this framework, standard security properties of these protocols are rigorously established, with all proofs mechanically verified by Lean's type-theoretic kernel.
 
 \paragraph{Function correctness.}
 We also need to verify that Signal's Rust implementations correctly realize developers' intentions.
 The verification pipeline proceeds in three stages.
 First, we transpile the production Rust source into a semantically
 equivalent representation in Lean.
-This step is automatically carried out by Aeneas, which models a substantial fragment of Rust's operational semantics in Lean and support transpilation from Rust to Lean.
-Second, formal specifications are defined for the extracted functions. 
+This step is automatically carried out by Aeneas, which models a substantial fragment of Rust's operational semantics in Lean and supports transpilation from Rust to Lean.
+Second, we need to define formal specifications for the extracted functions. 
 Third, we need to prove that the extracted functions satisfy these specifications within Lean.
 Assuming that Aeneas preserves Rust semantics, these proofs transfer to the original Rust code.
 
@@ -79,11 +78,12 @@ implements a set of Curve25519 group operations.
 The library comprises 288 functions and approximately 35{,}000 lines of Rust code implementing Curve25519 operations used in systems such as Signal, Tor, and Transport Layer Security, a widely deployed secure communication protocol.
 To the best of our knowledge, this constitutes the first end-to-end
 formal verification of an elliptic-curve cryptographic library at
-this scale.
+this scale using Lean.
 
 The verification effort was carried out by two complementary teams.
+The division of two teams is due to historical reasons in our development.
 One team annotated the Rust source with compile-time Verus~\cite{lattuada2024verus} specifications,
-whose proof obligations are discharged by Z3.
+whose proof obligations are discharged by SMT solvers.
 Another team used Aeneas to extract a semantically equivalent Lean representation and established its
 correctness. Together, these efforts cover the full stack, including
 finite-field and scalar arithmetic, elliptic-curve group operations,
@@ -98,9 +98,14 @@ Lean's infrastructure.
 %------------------------------------------------------------------------------
 We significantly benefit from the usage of AI in the verification of curve25519-dalek and will continue to investigate how to effectively apply AI to help researchers conduct formal verification using Lean.
 We found that modern AI such as coding agents is particular good at generating draft function specifications, leaving humans to correct minor errors in variable bounds.
-Another notable application of AI is the ability to decompose theorems into appropriate subgoals and generate proof sketch.
-A interesting observation is that most manual work become fixing function specifications generated by AI and confirm that AI have decomposed the original theorem into approiate subgoals such that AI can successfully prove the leaving subgoals.
-We have also developed our own formal verification agents, which has been practically used in our verification projects.
+Another notable application of AI is the ability to decompose theorems into appropriate subgoals and generate proof sketches.
+An interesting observation is that most manual work becomes fixing function specifications generated by AI and confirming that AI has decomposed the original theorem into appropriate subgoals such that AI can successfully prove the left subgoals.
+
+We have also developed our own formal verification agents, \emph{FVS}~\cite{fvs}, which have been practically deployed in our verification projects.
+FVS is implemented as a set of Claude Code skills, making it easy to install and use.
+We design specialized techniques tailored to formal verification within FVS.
+One notable example is the guidance for checking variable bounds, a subtle aspect that is particularly prone to errors in real-world program verification.
+
 % Signal Shot adopts a structured division of labor between human experts
 % and automated tools. 
 % Human experts are responsible for defining
@@ -113,10 +118,11 @@ We have also developed our own formal verification agents, which has been practi
 % In the verification of dalek curve, we significant benefit from coding agents.
 
 In addition, we construct a benchmark derived from our verified Lean
-codebase, providing ground-truth specifications and proofs for
+codebase~\cite{dalek-lean-bench}, providing ground-truth specifications and proofs for
 real-world cryptographic functions. This benchmark enables systematic
 evaluation of AI models across the realworld verification pipeline, from
 specification synthesis to proof completion.
+
 
 
 %------------------------------------------------------------------------------
@@ -124,6 +130,7 @@ specification synthesis to proof completion.
 %------------------------------------------------------------------------------
 We have formally verified the curve25519-dalek library, which implements Curve25519 group operations widely used across numerous projects.
 We have also launched the Signal Shot project to verify Signal's cryptographic protocols.
+In addition, we design formal verification agents and construct a benchmark consisting of real-world program verification tasks.
 
 Looking ahead, we first aim to establish the correctness of individual protocols and their underlying functions. We will then bridge these layers by connecting protocol-level verification with function-level correctness. Finally, we plan to verify the correctness of protocol composition.
 
