@@ -103,38 +103,47 @@
 							\begin{minipage}{0.94\textwidth}
 								\centering
 								\begin{tikzpicture}[
-									node distance=0.6cm and 0.5cm,
-									box/.style={rectangle, rounded corners, draw=black, fill=blue!10, thick, minimum width=2.2cm, minimum height=1.0cm, align=center, font=\scriptsize\bfseries},
-									process/.style={rectangle, rounded corners, draw=black, fill=green!20, thick, minimum width=2.2cm, minimum height=1.0cm, align=center, font=\scriptsize},
-									arrow/.style={-{Stealth[length=2.5mm]}, thick},
-									label/.style={font=\tiny\itshape, text width=2.0cm, align=center}
+									node distance=0.8cm and 2cm,
+									box/.style={rectangle, rounded corners, draw=black, fill=blue!10, thick, minimum width=3.2cm, minimum height=1.4cm, align=center, font=\small\bfseries},
+									process/.style={rectangle, rounded corners, draw=black, fill=green!20, thick, minimum width=3.2cm, minimum height=1.4cm, align=center, font=\small},
+									arrow/.style={-{Stealth[length=3mm]}, thick},
+									equiv/.style={<->, dashed, thick, blue!60!black},
+									label/.style={font=\scriptsize\itshape, text width=3.0cm, align=center}
 								]
 
-								% Main pipeline nodes
+								% First row nodes
 								\node[box] (rust) {Rust\\Source Code};
 								\node[process, right=of rust] (aeneas) {Aeneas\\Transpiler};
 								\node[box, right=of aeneas] (lean) {Lean\\Representation};
-								\node[process, right=of lean] (spec) {Specification\\Writing};
-								\node[process, right=of spec] (proof) {Proof\\Construction};
-								\node[box, fill=green!30, right=of proof] (verified) {Verified\\Code};
 
-								% Arrows
+								% Second row nodes
+								\node[process, below=2.8cm of lean] (spec) {Specification\\Writing};
+								\node[process, left=of spec] (proof) {Proof\\Construction};
+								\node[box, fill=green!30, left=of proof] (verified) {Verified\\Code};
+
+								% Arrows - first row
 								\draw[arrow] (rust) -- (aeneas);
 								\draw[arrow] (aeneas) -- (lean);
+
+								% Semantic equivalence line
+								\draw[equiv] (rust.north) to[bend left=30] node[above, font=\tiny\itshape] {Semantically Equivalent} (lean.north);
+
+								% Arrow connecting rows
 								\draw[arrow] (lean) -- (spec);
+
+								% Arrows - second row
 								\draw[arrow] (spec) -- (proof);
 								\draw[arrow] (proof) -- (verified);
 
 								% Labels below arrows
-								\node[label, below=0.1cm of aeneas] {Automatic\\Translation};
-								\node[label, below=0.1cm of spec] {Formal\\Specification};
-								\node[label, below=0.1cm of proof] {Mechanized\\Verification};
+								\node[label, below=0.15cm of aeneas] {Automatic\\Translation};
+								\node[label, below=0.15cm of spec] {Formal\\Specification};
+								\node[label, below=0.15cm of proof] {Lean \\Verification};
 
 								\end{tikzpicture}
 								\caption{Lean Verification pipeline}
 							\end{minipage}
 						\end{figure}
-						Assuming Aeneas preserves Rust semantics, these proofs transfer to the original Rust code.
 					\end{myblock}\vfill
 
 					}\end{minipage}\end{beamercolorbox}
@@ -158,7 +167,7 @@
 							\begin{minipage}{0.94\textwidth}
 								\centering
 								\begin{tikzpicture}[
-									node distance=1.2cm and 1cm,
+									node distance=1.8cm and 3cm,
 									box/.style={rectangle, rounded corners, draw=black, fill=blue!10, thick, minimum width=3cm, minimum height=1.2cm, align=center, font=\small\bfseries},
 									process/.style={rectangle, rounded corners, draw=black, fill=orange!20, thick, minimum width=3cm, minimum height=1.2cm, align=center, font=\small},
 									arrow/.style={-{Stealth[length=3mm]}, thick},
@@ -177,7 +186,7 @@
 								\draw[arrow] (smt) -- (verified);
 
 								% Labels below arrows
-								\node[label, below=0.1cm of verus] {Type-check\\Specifications};
+								% \node[label, below=0.1cm of verus] {Type-check\\Specifications};
 								\node[label, below=0.1cm of smt] {Discharge\\Proof Obligations};
 
 								\end{tikzpicture}
@@ -219,44 +228,46 @@
 							\begin{minipage}{0.94\textwidth}
 								\centering
 								\begin{tikzpicture}[
-									node distance=0.8cm and 0.6cm,
-									stage/.style={rectangle, rounded corners, draw=black, fill=blue!15, thick, minimum width=2.8cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
-									ai/.style={rectangle, rounded corners, draw=green!60!black, fill=green!25, thick, minimum width=2.6cm, minimum height=0.9cm, align=center, font=\tiny},
-									human/.style={rectangle, rounded corners, draw=orange!60!black, fill=orange!25, thick, minimum width=2.6cm, minimum height=0.9cm, align=center, font=\tiny},
-									arrow/.style={-{Stealth[length=2.5mm]}, thick},
-									aihelp/.style={-{Stealth[length=2mm]}, green!60!black, thick, dashed},
-									humanhelp/.style={-{Stealth[length=2mm]}, orange!60!black, thick, dashed}
+									node distance=1.5m and 1.5cm,
+									stage/.style={rectangle, rounded corners, draw=black, fill=blue!15, thick, minimum width=4.2cm, minimum height=1.8cm, align=center, font=\small},
+									ai/.style={rectangle, rounded corners, draw=green!60!black, fill=green!25, thick, minimum width=4.0cm, minimum height=1.5cm, align=center, font=\small},
+									human/.style={rectangle, rounded corners, draw=orange!60!black, fill=orange!25, thick, minimum width=4.0cm, minimum height=1.5cm, align=center, font=\small},
+									arrow/.style={-{Stealth[length=3.5mm]}, thick},
+									aihelp/.style={-{Stealth[length=3mm]}, green!60!black, thick, dashed},
+									humanhelp/.style={-{Stealth[length=3mm]}, orange!60!black, thick, dashed}
 								]
 
 								% Main workflow stages
 								\node[stage] (lean) {Lean Code\\(from Aeneas)};
-								\node[stage, right=1.8cm of lean] (spec) {Specification\\Writing};
-								\node[stage, right=1.8cm of spec] (proof) {Proof\\Construction};
-								\node[stage, right=1.8cm of proof] (verified) {Verified\\Functions};
+								\node[stage, right=2.5cm of lean] (spec) {Specification\\Writing};
+								\node[stage, right=2.5cm of spec] (proof) {Proof\\Construction};
+								\node[stage, right=2.5cm of proof] (verified) {Verified\\Functions};
 
 								% Main workflow arrows
 								\draw[arrow] (lean) -- (spec);
 								\draw[arrow] (spec) -- (proof);
 								\draw[arrow] (proof) -- (verified);
 
-								% AI assistance boxes
-								\node[ai, below=0.5cm of spec] (ai1) {\textbf{AI:} Draft\\specifications};
-								\node[ai, below=0.5cm of proof] (ai2) {\textbf{AI:} Decompose\\theorems, proof\\sketches};
-
 								% Human review boxes
-								\node[human, below=0.5cm of ai1] (human1) {\textbf{Human:} Fix\\variable bounds};
-								\node[human, below=0.5cm of ai2] (human2) {\textbf{Human:} Confirm\\decomposition};
+								\node[human, below=0.8cm of spec] (human1) {\textbf{Human:} Fix\\variable bounds};
+								\node[human, below=0.8cm of proof] (human2) {\textbf{Human:} Confirm\\decomposition};
+
+
+								% AI assistance boxes
+								\node[ai, below=0.8cm of human1] (ai1) {\textbf{AI:} Draft\\specifications};
+								\node[ai, below=0.8cm of human2] (ai2) {\textbf{AI:} Decompose\\theorems, proof\\sketches};
+
 
 								% AI assistance arrows
-								\draw[aihelp] (ai1) -- (spec);
-								\draw[aihelp] (ai2) -- (proof);
+								\draw[aihelp] (ai1) -- (human1);
+								\draw[aihelp] (ai2) -- (human2);
 
 								% Human review arrows
-								\draw[humanhelp] (human1) -- (ai1);
-								\draw[humanhelp] (human2) -- (ai2);
+								\draw[humanhelp] (human1) -- (spec);
+								\draw[humanhelp] (human2) -- (proof);
 
 								\end{tikzpicture}
-								\caption{AI-assisted verification workflow: AI generates drafts, humans review and correct}
+								\caption{AI-assisted verification workflow}
 							\end{minipage}
 						\end{figure}
 
@@ -265,16 +276,16 @@
 						\textbf{FVS: Formal Verification Skills}
 						\begin{itemize}
 							\item Custom formal verification agents implemented as Claude Code skills
-							\item Easy installation and practical deployment
+							% \item Easy installation and practical deployment
 							\item Specialized techniques tailored to formal verification
-							\item Notable feature: Guidance for checking variable bounds, a subtle aspect prone to errors in real-world verification
+							% \item Notable feature: Guidance for checking variable bounds, a subtle aspect prone to errors in real-world verification
 						\end{itemize}
 
 						\textbf{Benchmark Construction}
 						\begin{itemize}
 							\item Derived from our verified Lean codebase
 							\item Provides ground-truth specifications and proofs
-							\item Covers real-world cryptographic functions
+							% \item Covers real-world cryptographic functions
 							\item Enables systematic evaluation of AI models across the verification pipeline: from specification synthesis to proof completion
 						\end{itemize}
 
