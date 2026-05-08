@@ -1,5 +1,5 @@
 \documentclass{beamer}
-\usepackage[orientation=portrait,size=a0,scale=1.4,debug]{beamerposter}
+\usepackage[orientation=portrait,size=a0,scale=1.5,debug]{beamerposter}
 \mode<presentation>{\usetheme{ZH}}
 \usepackage{chemformula}
 \usepackage[utf8]{inputenc}
@@ -53,14 +53,14 @@
 						\begin{itemize}
 							\item The underlying mathematics of cryptography is complex and requires significant expertise to formalize
 							\item Formal verification is inherently labor-intensive
-							\item Ensuring long-term maintainability requires verification artifacts to remain modular and maintainable
+							\item Ensuring long-term maintainability requires modularity and maintainable
 						\end{itemize}
 
 						\textbf{Signal Shot} addresses these challenges by leveraging:
 						\begin{itemize}
 							\item \textbf{Lean} as the proof assistant
 							\item \textbf{Aeneas} (Rust-to-Lean transpiler) to establish a verifiable connection between formal security models and Signal's production codebase
-							\item \textbf{AI integration} to investigate effective workflows for real-world formal verification
+							\item \textbf{AI integration} to imporve efficiency 
 						\end{itemize}
 
 						%\vspace{0.4em}
@@ -95,12 +95,7 @@
 
 						\textbf{Function Correctness:}
 
-						Verify that Signal's Rust implementations correctly realize developers' intentions through a three-stage pipeline:
-						\begin{enumerate}
-							\item \textbf{Transpilation}: Use Aeneas to automatically transpile production Rust source into semantically equivalent Lean representation
-							\item \textbf{Specification}: Define formal specifications for the extracted functions
-							\item \textbf{Proof}: Prove that extracted functions satisfy specifications within Lean
-						\end{enumerate}
+						Verify that Signal's Rust implementations correctly realize developers' intentions:
 
 						Assuming Aeneas preserves Rust semantics, these proofs transfer to the original Rust code.
 
@@ -196,13 +191,13 @@
 							\item \textbf{Lean Team}: Used Aeneas to extract semantically equivalent Lean representation and established its correctness
 						\end{enumerate}
 
-						\textbf{Coverage:}
-						\begin{itemize}
-							\item Finite-field and scalar arithmetic
-							\item Elliptic-curve group operations
-							\item Encoding layers
-							\item Protocol-level primitives
-						\end{itemize}
+						% \textbf{Coverage:}
+						% \begin{itemize}
+						% 	\item Finite-field and scalar arithmetic
+						% 	\item Elliptic-curve group operations
+						% 	\item Encoding layers
+						% 	\item Protocol-level primitives
+						% \end{itemize}
 
 						\vspace{0.5em}
 
