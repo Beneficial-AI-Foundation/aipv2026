@@ -220,12 +220,53 @@
 					\begin{myblock}{AI-Assisted Formal Verification}
 						We significantly benefit from AI usage in the verification of curve25519-dalek and continue investigating how to effectively apply AI to formal verification using Lean.
 
-						\textbf{AI Capabilities Observed:}
-						\begin{itemize}
-							\item \textbf{Specification Generation}: Modern AI excels at generating draft function specifications, with humans correcting minor errors in variable bounds
-							\item \textbf{Proof Decomposition}: AI effectively decomposes theorems into appropriate subgoals and generates proof sketches
-							\item \textbf{Manual Work Pattern}: Most manual work involves fixing AI-generated specifications and confirming AI's theorem decomposition
-						\end{itemize}
+						\vspace{0.5em}
+						\begin{figure}
+							\begin{minipage}{0.94\textwidth}
+								\centering
+								\begin{tikzpicture}[
+									node distance=0.8cm and 0.6cm,
+									stage/.style={rectangle, rounded corners, draw=black, fill=blue!15, thick, minimum width=2.8cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
+									ai/.style={rectangle, rounded corners, draw=green!60!black, fill=green!25, thick, minimum width=2.6cm, minimum height=0.9cm, align=center, font=\tiny},
+									human/.style={rectangle, rounded corners, draw=orange!60!black, fill=orange!25, thick, minimum width=2.6cm, minimum height=0.9cm, align=center, font=\tiny},
+									arrow/.style={-{Stealth[length=2.5mm]}, thick},
+									aihelp/.style={-{Stealth[length=2mm]}, green!60!black, thick, dashed},
+									humanhelp/.style={-{Stealth[length=2mm]}, orange!60!black, thick, dashed}
+								]
+
+								% Main workflow stages
+								\node[stage] (lean) {Lean Code\\(from Aeneas)};
+								\node[stage, right=1.8cm of lean] (spec) {Specification\\Writing};
+								\node[stage, right=1.8cm of spec] (proof) {Proof\\Construction};
+								\node[stage, right=1.8cm of proof] (verified) {Verified\\Functions};
+
+								% Main workflow arrows
+								\draw[arrow] (lean) -- (spec);
+								\draw[arrow] (spec) -- (proof);
+								\draw[arrow] (proof) -- (verified);
+
+								% AI assistance boxes
+								\node[ai, below=0.5cm of spec] (ai1) {\textbf{AI:} Draft\\specifications};
+								\node[ai, below=0.5cm of proof] (ai2) {\textbf{AI:} Decompose\\theorems, proof\\sketches};
+
+								% Human review boxes
+								\node[human, below=0.5cm of ai1] (human1) {\textbf{Human:} Fix\\variable bounds};
+								\node[human, below=0.5cm of ai2] (human2) {\textbf{Human:} Confirm\\decomposition};
+
+								% AI assistance arrows
+								\draw[aihelp] (ai1) -- (spec);
+								\draw[aihelp] (ai2) -- (proof);
+
+								% Human review arrows
+								\draw[humanhelp] (human1) -- (ai1);
+								\draw[humanhelp] (human2) -- (ai2);
+
+								\end{tikzpicture}
+								\caption{AI-assisted verification workflow: AI generates drafts, humans review and correct}
+							\end{minipage}
+						\end{figure}
+
+						\vspace{0.3em}
 
 						\textbf{FVS: Formal Verification Skills}
 						\begin{itemize}
