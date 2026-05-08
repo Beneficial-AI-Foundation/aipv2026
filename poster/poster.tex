@@ -35,11 +35,12 @@
 						\textbf{Signal}
 						\begin{itemize}
 							\item security message sharing application
-							\item over \textbf70 million users
+							\item over 70 million users
+							\item Verification Signal's cryptography is crucial
 						\end{itemize}
 						% application underpins end-to-end encryption message sharing for over \textbf{70 million users}. Its cryptographic stack may contain subtle bugs, which can leak the users' information.
-
-						\textbf{Formal verification} of Signal's cryptography helps guarantee correctness beyond finite test cases, giving users unconditional assurance. However, verifying a large and actively evolving Rust cryptographic codebase is highly challenging:
+						% \textbf{Formal verification} of Signal's cryptography helps guarantee correctness beyond finite test cases, giving users unconditional assurance. However, verifying a large and actively evolving Rust cryptographic codebase is highly 
+						\textbf{Challenges} in formal verification of Signal:
 						\begin{itemize}
 							\item The underlying mathematics of cryptography is complex and requires significant expertise to formalize
 							\item Formal verification is inherently labor-intensive
@@ -65,7 +66,9 @@
 					\end{myblock}\vfill
 					\begin{myblock}{Contributions}
 						\begin{enumerate}
-							\item \textbf{Unified Framework}: Signal Shot unifies protocol-level security reasoning with function-level correctness in a Lean-based framework
+							\item \textbf{Signal Shot}:
+							Propose Signal Shot to addresses challenges in the formal verification of Signal. 
+							% unifies protocol-level security reasoning with function-level correctness in a Lean-based framework
 							\item \textbf{Large-Scale Verification}: Completed formal verification of the curve25519-dalek library, a widely deployed Rust implementation of Curve25519 operations
 							\item \textbf{AI Integration}: Developed specialized coding agents (FVS) for formal verification
 							\item \textbf{Benchmarking}: Constructed a benchmark with ground-truth specifications and proofs for evaluating AI models on real-world program verification tasks
@@ -161,15 +164,37 @@
 							\item Protocol-level primitives
 						\end{itemize}
 
-						%\vspace{0.4em}
-						%\begin{figure}
-						%	\begin{minipage}{.94\textwidth}
-						%		\centering
-						%		% TODO: Add verification statistics or architecture diagram
-						%		%\includegraphics[width=\textwidth]{img/curve25519_architecture.png}
-						%		%\caption{curve25519-dalek library architecture and verification coverage}
-						%	\end{minipage}
-						%\end{figure}
+						\vspace{0.5em}
+						\begin{figure}
+							\begin{minipage}{0.94\textwidth}
+								\centering
+								\begin{tikzpicture}[
+									node distance=1.2cm and 1cm,
+									box/.style={rectangle, rounded corners, draw=black, fill=blue!10, thick, minimum width=3cm, minimum height=1.2cm, align=center, font=\small\bfseries},
+									process/.style={rectangle, rounded corners, draw=black, fill=orange!20, thick, minimum width=3cm, minimum height=1.2cm, align=center, font=\small},
+									arrow/.style={-{Stealth[length=3mm]}, thick},
+									label/.style={font=\scriptsize\itshape, text width=2.8cm, align=center}
+								]
+
+								% Verus pipeline nodes
+								\node[box] (rust) {Rust Source\\with Verus\\Annotations};
+								\node[process, right=of rust] (verus) {Verus\\Verifier};
+								\node[process, right=of verus] (smt) {SMT Solver\\(Z3)};
+								\node[box, fill=green!30, right=of smt] (verified) {Verified\\Rust Code};
+
+								% Arrows
+								\draw[arrow] (rust) -- (verus);
+								\draw[arrow] (verus) -- (smt);
+								\draw[arrow] (smt) -- (verified);
+
+								% Labels below arrows
+								\node[label, below=0.1cm of verus] {Type-check\\Specifications};
+								\node[label, below=0.1cm of smt] {Discharge\\Proof Obligations};
+
+								\end{tikzpicture}
+								\caption{Verus verification workflow: annotated Rust → compile-time verification}
+							\end{minipage}
+						\end{figure}
 
 						\textbf{Technical Challenges Identified:}
 						\begin{itemize}
