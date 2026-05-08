@@ -1,0 +1,240 @@
+\documentclass{beamer}
+\usepackage[orientation=portrait,size=a0,scale=1.4,debug]{beamerposter}
+\mode<presentation>{\usetheme{ZH}}
+\usepackage{chemformula}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel} % required for rendering German special characters
+\usepackage{siunitx} %pretty measurement unit rendering
+\usepackage{hyperref} %enable hyperlink for urls
+\usepackage{ragged2e}
+\usepackage[font=scriptsize,justification=justified]{caption}
+\usepackage{array,booktabs,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+\newcolumntype{Z}{>{\centering\arraybackslash}X} % centered tabularx columns
+% \sisetup{per=frac,fraction=sfrac}
+
+\title{\huge Signal Shot: End-to-End Formal Verification of Signal's Cryptographic Stack}
+\author{Liao Zhang}
+\institute[BAF]{Beneficial AI Foundation}
+\date{\today}
+
+% edit this depending on how tall your header is. We should make this scaling automatic :-/
+\newlength{\columnheight}
+\setlength{\columnheight}{104cm}
+
+\begin{document}
+\begin{frame}
+\begin{columns}
+	\begin{column}{.43\textwidth}
+		\begin{beamercolorbox}[center]{postercolumn}
+			\begin{minipage}{.98\textwidth}  % tweaks the width, makes a new \textwidth
+				\parbox[t][\columnheight]{\textwidth}{ % must be some better way to set the the height, width and textwidth simultaneously
+					\begin{myblock}{Introduction}
+						\textbf{Signal}
+						\begin{itemize}
+							\item security message sharing application
+							\item over \textbf70 million users
+						\end{itemize}
+						% application underpins end-to-end encryption message sharing for over \textbf{70 million users}. Its cryptographic stack may contain subtle bugs, which can leak the users' information.
+
+						\textbf{Formal verification} of Signal's cryptography helps guarantee correctness beyond finite test cases, giving users unconditional assurance. However, verifying a large and actively evolving Rust cryptographic codebase is highly challenging:
+						\begin{itemize}
+							\item The underlying mathematics of cryptography is complex and requires significant expertise to formalize
+							\item Formal verification is inherently labor-intensive
+							\item Ensuring long-term maintainability requires verification artifacts to remain modular and maintainable
+						\end{itemize}
+
+						\textbf{Signal Shot} addresses these challenges by leveraging:
+						\begin{itemize}
+							\item \textbf{Lean} as the proof assistant
+							\item \textbf{Aeneas} (Rust-to-Lean transpiler) to establish a verifiable connection between formal security models and Signal's production codebase
+							\item \textbf{AI integration} to investigate effective workflows for real-world formal verification
+						\end{itemize}
+
+						%\vspace{0.4em}
+						%\begin{figure}
+						%	\begin{minipage}{0.94\textwidth}
+						%		\centering
+						%		% TODO: Add Signal architecture diagram or verification workflow diagram
+						%		%\includegraphics[width=0.9\textwidth]{img/signal_architecture.png}
+						%		%\caption{Signal's cryptographic stack architecture}
+						%	\end{minipage}
+						%\end{figure}
+					\end{myblock}\vfill
+					\begin{myblock}{Contributions}
+						\begin{enumerate}
+							\item \textbf{Unified Framework}: Signal Shot unifies protocol-level security reasoning with function-level correctness in a Lean-based framework
+							\item \textbf{Large-Scale Verification}: Completed formal verification of the curve25519-dalek library, a widely deployed Rust implementation of Curve25519 operations
+							\item \textbf{AI Integration}: Developed specialized coding agents (FVS) for formal verification
+							\item \textbf{Benchmarking}: Constructed a benchmark with ground-truth specifications and proofs for evaluating AI models on real-world program verification tasks
+						\end{enumerate}
+					\end{myblock}\vfill
+					\begin{myblock}{Technical Approach}
+						The verification effort is organized along two complementary tracks:
+
+						\textbf{Protocol Correctness:}
+						\begin{itemize}
+							\item Formalize Signal's core cryptographic protocols in Lean: \textbf{X3DH}, \textbf{PQXDH}, \textbf{Double Ratchet}, and \textbf{CKA}
+							\item Encode natural language protocol descriptions as formal mathematical objects
+							\item Rigorously establish standard security properties
+							\item All proofs mechanically verified by Lean's type-theoretic kernel
+						\end{itemize}
+
+						\textbf{Function Correctness:}
+
+						Verify that Signal's Rust implementations correctly realize developers' intentions through a three-stage pipeline:
+						\begin{enumerate}
+							\item \textbf{Transpilation}: Use Aeneas to automatically transpile production Rust source into semantically equivalent Lean representation
+							\item \textbf{Specification}: Define formal specifications for the extracted functions
+							\item \textbf{Proof}: Prove that extracted functions satisfy specifications within Lean
+						\end{enumerate}
+
+						Assuming Aeneas preserves Rust semantics, these proofs transfer to the original Rust code.
+
+						\vspace{0.5em}
+						\begin{figure}
+							\begin{minipage}{0.94\textwidth}
+								\centering
+								\begin{tikzpicture}[
+									node distance=1.2cm and 0.8cm,
+									box/.style={rectangle, rounded corners, draw=black, fill=blue!10, thick, minimum width=2.8cm, minimum height=1.2cm, align=center, font=\small\bfseries},
+									process/.style={rectangle, rounded corners, draw=black, fill=green!20, thick, minimum width=2.8cm, minimum height=1.2cm, align=center, font=\small},
+									arrow/.style={-{Stealth[length=3mm]}, thick},
+									label/.style={font=\scriptsize\itshape, text width=2.5cm, align=center}
+								]
+
+								% Main pipeline nodes
+								\node[box] (rust) {Rust\\Source Code};
+								\node[process, right=of rust] (aeneas) {Aeneas\\Transpiler};
+								\node[box, right=of aeneas] (lean) {Lean\\Representation};
+								\node[process, right=of lean] (spec) {Specification\\Writing};
+								\node[process, right=of spec] (proof) {Proof\\Construction};
+								\node[box, fill=green!30, right=of proof] (verified) {Verified\\Code};
+
+								% Arrows
+								\draw[arrow] (rust) -- (aeneas);
+								\draw[arrow] (aeneas) -- (lean);
+								\draw[arrow] (lean) -- (spec);
+								\draw[arrow] (spec) -- (proof);
+								\draw[arrow] (proof) -- (verified);
+
+								% Labels below arrows
+								\node[label, below=0.1cm of aeneas] {Automatic\\Translation};
+								\node[label, below=0.1cm of spec] {Formal\\Specification};
+								\node[label, below=0.1cm of proof] {Mechanized\\Verification};
+
+								\end{tikzpicture}
+								\caption{Verification pipeline: Rust → Aeneas → Lean → Proof}
+							\end{minipage}
+						\end{figure}
+					\end{myblock}\vfill
+		}\end{minipage}\end{beamercolorbox}
+	\end{column}
+	\begin{column}{.57\textwidth}
+		\begin{beamercolorbox}[center]{postercolumn}
+			\begin{minipage}{.98\textwidth} % tweaks the width, makes a new \textwidth
+				\parbox[t][\columnheight]{\textwidth}{ % must be some better way to set the the height, width and textwidth simultaneously
+					\begin{myblock}{Completed Verification of curve25519-dalek}
+						We report the formal verification of \textbf{curve25519-dalek}, a core cryptographic library written in Rust that implements Curve25519 group operations.
+
+						\textbf{Library Scope:}
+						\begin{itemize}
+							\item \textbf{288 functions}
+							\item \textbf{$\sim$35,000 lines} of Rust code
+							\item Used in Signal, Tor, and Transport Layer Security (TLS)
+							\item \textbf{First} end-to-end formal verification of an elliptic-curve cryptographic library at this scale using Lean
+						\end{itemize}
+
+						\textbf{Two-Team Verification Approach:}
+						\begin{enumerate}
+							\item \textbf{Verus Team}: Annotated Rust source with compile-time Verus specifications, with proof obligations discharged by SMT solvers
+							\item \textbf{Lean Team}: Used Aeneas to extract semantically equivalent Lean representation and established its correctness
+						\end{enumerate}
+
+						\textbf{Coverage:}
+						\begin{itemize}
+							\item Finite-field and scalar arithmetic
+							\item Elliptic-curve group operations
+							\item Encoding layers
+							\item Protocol-level primitives
+						\end{itemize}
+
+						%\vspace{0.4em}
+						%\begin{figure}
+						%	\begin{minipage}{.94\textwidth}
+						%		\centering
+						%		% TODO: Add verification statistics or architecture diagram
+						%		%\includegraphics[width=\textwidth]{img/curve25519_architecture.png}
+						%		%\caption{curve25519-dalek library architecture and verification coverage}
+						%	\end{minipage}
+						%\end{figure}
+
+						\textbf{Technical Challenges Identified:}
+						\begin{itemize}
+							\item Large proof states generated by Aeneas
+							\item Instability in SMT solving
+							\item Complexity of elliptic-curve reasoning
+						\end{itemize}
+
+						These challenges motivated improvements to both Aeneas and Lean's infrastructure.
+					\end{myblock}\vfill
+					\begin{myblock}{AI-Assisted Formal Verification}
+						We significantly benefit from AI usage in the verification of curve25519-dalek and continue investigating how to effectively apply AI to formal verification using Lean.
+
+						\textbf{AI Capabilities Observed:}
+						\begin{itemize}
+							\item \textbf{Specification Generation}: Modern AI excels at generating draft function specifications, with humans correcting minor errors in variable bounds
+							\item \textbf{Proof Decomposition}: AI effectively decomposes theorems into appropriate subgoals and generates proof sketches
+							\item \textbf{Manual Work Pattern}: Most manual work involves fixing AI-generated specifications and confirming AI's theorem decomposition
+						\end{itemize}
+
+						\textbf{FVS: Formal Verification Skills}
+						\begin{itemize}
+							\item Custom formal verification agents implemented as Claude Code skills
+							\item Easy installation and practical deployment
+							\item Specialized techniques tailored to formal verification
+							\item Notable feature: Guidance for checking variable bounds, a subtle aspect prone to errors in real-world verification
+						\end{itemize}
+
+						\textbf{Benchmark Construction}
+						\begin{itemize}
+							\item Derived from our verified Lean codebase
+							\item Provides ground-truth specifications and proofs
+							\item Covers real-world cryptographic functions
+							\item Enables systematic evaluation of AI models across the verification pipeline: from specification synthesis to proof completion
+						\end{itemize}
+
+						%\begin{figure}
+						%	\begin{minipage}{0.85\textwidth}
+						%		\centering
+						%		% TODO: Add benchmark statistics or AI performance comparison
+						%		%\includegraphics[width=0.75\textwidth]{img/ai_performance.png}
+						%		%\caption{AI model performance on verification benchmark tasks}
+						%	\end{minipage}
+						%\end{figure}
+					\end{myblock}\vfill
+					\begin{myblock}{Future Work}
+						% \textbf{Completed Work:}
+						% \begin{itemize}
+						% 	\item Formally verified the curve25519-dalek library implementing Curve25519 group operations
+						% 	\item Launched Signal Shot project to verify Signal's cryptographic protocols
+						% 	\item Designed formal verification agents (FVS)
+						% 	\item Constructed benchmark for real-world program verification tasks
+						% \end{itemize}
+
+						\begin{enumerate}
+							\item Establish correctness of individual protocols and their underlying functions
+							\item Bridge protocol-level verification with function-level correctness
+							\item Verify correctness of protocol composition
+						\end{enumerate}
+
+						\textbf{Impact:}
+						This work advances the state of formal verification for real-world cryptographic systems, demonstrating that AI-assisted verification can scale to production codebases while maintaining rigor and modularity.
+					\end{myblock}\vfill
+		}\end{minipage}\end{beamercolorbox}
+	\end{column}
+\end{columns}
+\end{frame}
+\end{document}
