@@ -32,12 +32,21 @@
 			\begin{minipage}{.98\textwidth}  % tweaks the width, makes a new \textwidth
 				\parbox[t][\columnheight]{\textwidth}{ % must be some better way to set the the height, width and textwidth simultaneously
 					\begin{myblock}{Introduction}
-						\textbf{Signal}
-						\begin{itemize}
-							\item security message sharing application
-							\item over 70 million users
-							\item Verification Signal's cryptography is crucial
-						\end{itemize}
+						\begin{minipage}[t]{0.48\textwidth}\vspace{0pt}
+							\textbf{Signal}
+							\begin{itemize}
+								\item security message sharing application
+								\item over 70 million users
+								\item Verification Signal's cryptography is crucial
+							\end{itemize}
+						\end{minipage}%
+						\hfill
+						\begin{minipage}[t]{0.45\textwidth}\vspace{0pt}
+							\centering
+							\includegraphics[width=0.6\textwidth]{img/signal.png}
+						\end{minipage}
+
+						\vspace{0.5em}
 						% application underpins end-to-end encryption message sharing for over \textbf{70 million users}. Its cryptographic stack may contain subtle bugs, which can leak the users' information.
 						% \textbf{Formal verification} of Signal's cryptography helps guarantee correctness beyond finite test cases, giving users unconditional assurance. However, verifying a large and actively evolving Rust cryptographic codebase is highly 
 						\textbf{Challenges} in formal verification of Signal:
@@ -150,21 +159,7 @@
 							\item \textbf{First} end-to-end formal verification of an elliptic-curve cryptographic library at this scale using Lean
 						\end{itemize}
 
-						\textbf{Two-Team Verification Approach:}
-						\begin{enumerate}
-							\item \textbf{Verus Team}: Annotated Rust source with compile-time Verus specifications, with proof obligations discharged by SMT solvers
-							\item \textbf{Lean Team}: Used Aeneas to extract semantically equivalent Lean representation and established its correctness
-						\end{enumerate}
 
-						\textbf{Coverage:}
-						\begin{itemize}
-							\item Finite-field and scalar arithmetic
-							\item Elliptic-curve group operations
-							\item Encoding layers
-							\item Protocol-level primitives
-						\end{itemize}
-
-						\vspace{0.5em}
 						\begin{figure}
 							\begin{minipage}{0.94\textwidth}
 								\centering
@@ -195,6 +190,23 @@
 								\caption{Verus verification workflow: annotated Rust → compile-time verification}
 							\end{minipage}
 						\end{figure}
+
+						\textbf{Two-Team Verification Approach:}
+						\begin{enumerate}
+							\item \textbf{Verus Team}: Annotated Rust source with compile-time Verus specifications, with proof obligations discharged by SMT solvers
+							\item \textbf{Lean Team}: Used Aeneas to extract semantically equivalent Lean representation and established its correctness
+						\end{enumerate}
+
+						\textbf{Coverage:}
+						\begin{itemize}
+							\item Finite-field and scalar arithmetic
+							\item Elliptic-curve group operations
+							\item Encoding layers
+							\item Protocol-level primitives
+						\end{itemize}
+
+						\vspace{0.5em}
+
 
 						\textbf{Technical Challenges Identified:}
 						\begin{itemize}
