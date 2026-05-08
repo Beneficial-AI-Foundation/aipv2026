@@ -88,10 +88,9 @@
 
 						\textbf{Protocol Correctness:}
 						\begin{itemize}
-							\item Formalize Signal's core cryptographic protocols in Lean: \textbf{X3DH}, \textbf{PQXDH}, \textbf{Double Ratchet}, and \textbf{CKA}
-							\item Encode natural language protocol descriptions as formal mathematical objects
+							\item Formalize Signal's core cryptographic protocols in Lean: X3DH, PQXDH, Double Ratchet, and CKA
+							\item Encode cryptographic papers into Lean
 							\item Rigorously establish standard security properties
-							\item All proofs mechanically verified by Lean's type-theoretic kernel
 						\end{itemize}
 
 						\textbf{Function Correctness:}
@@ -294,22 +293,66 @@
 						%\end{figure}
 					\end{myblock}\vfill
 					\begin{myblock}{Future Work}
-						% \textbf{Completed Work:}
-						% \begin{itemize}
-						% 	\item Formally verified the curve25519-dalek library implementing Curve25519 group operations
-						% 	\item Launched Signal Shot project to verify Signal's cryptographic protocols
-						% 	\item Designed formal verification agents (FVS)
-						% 	\item Constructed benchmark for real-world program verification tasks
-						% \end{itemize}
+						\vspace{0.5em}
+						\begin{figure}
+							\begin{minipage}{0.94\textwidth}
+								\centering
+								\begin{tikzpicture}[
+									node distance=1.5cm and 2cm,
+									stage/.style={rectangle, rounded corners, draw=blue!60!black, fill=blue!20, thick, minimum width=7cm, minimum height=2.2cm, align=center, font=\small\bfseries},
+									arrow/.style={-{Stealth[length=3mm]}, thick, blue!60!black},
+									label/.style={font=\tiny, text width=6cm, align=center}
+								]
 
-						\begin{enumerate}
-							\item Establish correctness of individual protocols and their underlying functions
-							\item Bridge protocol-level verification with function-level correctness
-							\item Verify correctness of protocol composition
-						\end{enumerate}
+								% Stage 1
+								\node[stage] (stage1) {
+									\textbf{Stage 1}\\[0.3em]
+									\begin{minipage}{9cm}
+									\centering
+									\scriptsize
+									Establish correctness of\\
+									individual protocols and\\
+									their underlying functions
+									\end{minipage}
+								};
 
-						\textbf{Impact:}
-						This work advances the state of formal verification for real-world cryptographic systems, demonstrating that AI-assisted verification can scale to production codebases while maintaining rigor and modularity.
+								% Stage 2
+								\node[stage, right=of stage1] (stage2) {
+									\textbf{Stage 2}\\[0.3em]
+									\begin{minipage}{9cm}
+									\centering
+									\scriptsize
+									Bridge protocol-level\\
+									verification with\\
+									function-level correctness
+									\end{minipage}
+								};
+
+								% Stage 3
+								\node[stage, right=of stage2] (stage3) {
+									\textbf{Stage 3}\\[0.3em]
+									\begin{minipage}{9cm}
+									\centering
+									\scriptsize
+									Verify correctness of\\
+									protocol composition
+									\end{minipage}
+								};
+
+								% Arrows between stages
+								\draw[arrow] (stage1) -- (stage2);
+								\draw[arrow] (stage2) -- (stage3);
+
+								% Labels below stages
+								\node[label, below=0.2cm of stage1] {\scriptsize Protocol \& Function\\Verification};
+								\node[label, below=0.2cm of stage2] {\scriptsize Integration\\Layer};
+								\node[label, below=0.2cm of stage3] {\scriptsize End-to-End\\Guarantee};
+
+								\end{tikzpicture}
+							\end{minipage}
+						\end{figure}
+
+						\vspace{0.3em}
 					\end{myblock}\vfill
 		}\end{minipage}\end{beamercolorbox}
 	\end{column}
