@@ -81,7 +81,7 @@
 							Propose Signal Shot to addresses challenges in the formal verification of Signal. 
 							% unifies protocol-level security reasoning with function-level correctness in a Lean-based framework
 							\item \textbf{Large-Scale Verification}: Completed formal verification of the curve25519-dalek library, a widely deployed Rust implementation of Curve25519 operations
-							\item \textbf{AI Integration}: Developed specialized coding agents (FVS) for formal verification
+							\item \textbf{AI Integration}: Developed specialized coding agents for formal verification
 							\item \textbf{Benchmarking}: Constructed a benchmark with ground-truth specifications and proofs for evaluating AI models on real-world program verification tasks
 						\end{enumerate}
 					\end{myblock}\vfill
@@ -179,7 +179,7 @@
 								% Verus pipeline nodes
 								\node[box] (rust) {Rust Source\\with Verus\\Annotations};
 								\node[process, right=of rust] (verus) {Verus\\Verifier};
-								\node[process, right=of verus] (smt) {SMT Solver\\(Z3)};
+								\node[process, right=of verus] (smt) {SMT Solver (Z3)};
 								\node[box, fill=green!30, right=of smt] (verified) {Verified\\Rust Code};
 
 								% Arrows
@@ -189,7 +189,7 @@
 
 								% Labels below arrows
 								% \node[label, below=0.1cm of verus] {Type-check\\Specifications};
-								\node[label, below=0.1cm of smt] {Discharge\\Proof Obligations};
+								\node[label, below=0.1cm of smt] {Discharge Proof \\ Obligations};
 
 								\end{tikzpicture}
 								\caption{Verus verification workflow}
